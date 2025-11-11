@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+  <h2 class="text-center fw-bold mb-2">Select Request Type</h2>
+  <p class="text-center text-muted mb-5">Choose a category below to submit a request form.</p>
+
+  <div class="row justify-content-center g-4">
+    {% set requests = [
+      {'title': 'Vacation', 'desc': 'Take time off for personal travel or rest.', 'icon': 'bi-airplane', 'link': url_for('views.vacation_request'), 'color': 'primary'},
+      {'title': 'PTO', 'desc': 'Submit paid time off for any reason.', 'icon': 'bi-calendar-check', 'link': url_for('views.pto_request'), 'color': 'success'},
+      {'title': 'Sick Leave', 'desc': 'Report time off due to illness or health.', 'icon': 'bi-emoji-dizzy', 'link': url_for('views.sick_request'), 'color': 'danger'},
+      {'title': 'Supplies', 'desc': 'Request equipment, tools, or office items.', 'icon': 'bi-box-seam', 'link': url_for('views.supplies_request'), 'color': 'warning'}
+    ] %}
+
+    {% for req in requests %}
+    <div class="col-sm-6 col-md-4 col-lg-3">
+      <div class="card text-center h-100 shadow-sm border-0 rounded-3 request-card">
+        <div class="card-body">
+          <i class="bi {{ req.icon }} text-{{ req.color }} mb-3" style="font-size: 2.5rem;"></i>
+          <h5 class="fw-bold">{{ req.title }}</h5>
+          <p class="text-muted small">{{ req.desc }}</p>
+          <a href="{{ req.link }}" class="btn btn-{{ req.color }}">Submit</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  body {
+    background: linear-gradient(to right, #f8f9fa, #ffffff);
+  }
+  .request-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .request-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>All Approval Requests</h1>
+<table border="1">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Current Approver</th>
+            <th>History</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for req in requests %}
+        <tr>
+            <td>{{ req.employee.first_name }}</td>
+            <td>{{ req.request_type }}</td>
+            <td>{{ req.status }}</td>
+            <td>{{ req.current_approver.first_name if req.current_approver else 'None' }}</td>
+            <td>
+                {% for item in req.approval_history|fromjson %}
+                    {{ item.approver }}: {{ item.action }} ({{ item.timestamp }})<br>
+                {% endfor %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

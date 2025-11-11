@@ -1,0 +1,10 @@
+flask
+Flask-SQLAlchemy
+flask-Login
+Flask-WTF
+WTForms
+Werkzeug
+email-validator
+flask-mail
+jwt
+PyJWT

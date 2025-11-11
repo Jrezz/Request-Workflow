@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Update Request Type{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">Update Request Type</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="form-group">
+                    <label for="request_name">Request Type Name</label>
+                    <input type="text" class="form-control" id="request_name" name="request_name" value="{{ request.name }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="request_details">Details</label>
+                    <input type="text" class="form-control" id="request_details" name="request_details" value="{{ request.details }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="approval_levels">Approval Levels</label>
+                    <input type="number" class="form-control" id="approval_levels" name="approval_levels" value="{{ request.approval_levels }}" min="1" required>
+                </div>
+                <button type="submit" class="btn btn-success">Update</button>
+                <a href="{{ url_for('views.request_types') }}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

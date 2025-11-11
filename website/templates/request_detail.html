@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h4>
+        {% if request.request_type == 'Vacation' %}
+          <i class="bi bi-airplane-engines mr-2"></i>
+        {% elif request.request_type == 'PTO' %}
+          <i class="bi bi-calendar-check mr-2"></i>
+        {% elif request.request_type == 'Sick Leave' %}
+          <i class="bi bi-emoji-frown mr-2"></i>
+        {% elif request.request_type == 'Supplies' %}
+          <i class="bi bi-box-seam mr-2"></i>
+        {% endif %}
+        {{ request.title }}
+        
+        {% if request.status == 'Pending' %}
+          <span class="badge badge-secondary">{{ request.status }}</span>
+        {% elif request.status == 'Approved' %}
+          <span class="badge badge-success">{{ request.status }}</span>
+        {% elif request.status == 'Rejected' %}
+          <span class="badge badge-danger">{{ request.status }}</span>
+        {% endif %}
+      </h4>
+    </div>
+    
+    <div class="card-body">
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <h5 class="text-muted">Request Information</h5>
+          <table class="table table-sm">
+            <tr>
+              <th>Submitted by:</th>
+              <td>{{ request.user.first_name }}</td>
+            </tr>
+            <tr>
+              <th>Email:</th>
+              <td>{{ request.user.email }}</td>
+            </tr>
+            <tr>
+              <th>Request Type:</th>
+              <td>{{ request.request_type }}</td>
+            </tr>
+            <tr>
+              <th>Submitted on:</th>
+              <td>{{ request.created_at.strftime('%b %d, %Y %I:%M %p') }}</td>
+            </tr>
+            <tr>
+              <th>Status:</th>
+              <td>
+                {% if request.status == 'Pending' %}
+                  <span class="badge badge-secondary">{{ request.status }}</span>
+                {% elif request.status == 'Approved' %}
+                  <span class="badge badge-success">{{ request.status }}</span>
+                {% elif request.status == 'Rejected' %}
+                  <span class="badge badge-danger">{{ request.status }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          </table>
+        </div>
+        
+        <div class="col-md-6">
+          <h5 class="text-muted">Request Details</h5>
+          <div class="card bg-light">
+            <div class="card-body">
+              {% set request_data = request.description|parse_json %}
+              {% if request_data %}
+                {% if request.request_type == 'Vacation' %}
+                  <p><strong>Start Date:</strong> {{ request_data.start_date }}</p>
+                  <p><strong>End Date:</strong> {{ request_data.end_date }}</p>
+                  <p><strong>Description:</strong></p>
+                  <div class="p-3 bg-white border rounded">
+                    {{ request_data.description }}
+                  </div>
+                
+                {% elif request.request_type == 'PTO' %}
+                  <p><strong>Start Date:</strong> {{ request_data.start_date }}</p>
+                  <p><strong>End Date:</strong> {{ request_data.end_date }}</p>
+                  <p><strong>Reason:</strong></p>
+                  <div class="p-3 bg-white border rounded">
+                    {{ request_data.reason }}
+                  </div>
+                
+                {% elif request.request_type == 'Sick Leave' %}
+                  <p><strong>Start Date:</strong> {{ request_data.start_date }}</p>
+                  <p><strong>End Date:</strong> {{ request_data.end_date }}</p>
+                  <p><strong>Symptoms/Reason:</strong></p>
+                  <div class="p-3 bg-white border rounded">
+                    {{ request_data.reason }}
+                  </div>
+                
+                {% elif request.request_type == 'Supplies' %}
+                  <p><strong>Item Name:</strong> {{ request_data.item }}</p>
+                  <p><strong>Quantity:</strong> {{ request_data.quantity }}</p>
+                  <p><strong>Reason for Request:</strong></p>
+                  <div class="p-3 bg-white border rounded">
+                    {{ request_data.description }}
+                  </div>
+                {% endif %}
+              {% else %}
+                <p>{{ request.description }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% if request.status == 'Pending' %}
+        <div class="mt-4">
+          <!-- Label -->
+          <div class="form-group mb-2">
+            <label for="denial_reason"><strong>Reason for Denial:</strong></label>
+          </div>
+      
+          <!-- Flex container -->
+          <div class="d-flex flex-column gap-2">
+            <!-- Rejection Form -->
+            <form action="{{ url_for('views.deny_request', request_id=request.id) }}" method="POST" class="w-100">
+              <textarea class="form-control mb-2" name="denial_reason" id="denial_reason" rows="3" required></textarea>
+              <button type="submit" class="btn btn-danger">
+                <i class="bi bi-x-circle mr-1"></i> Reject
+              </button>
+            </form>
+      
+            <!-- Approve Form -->
+            <form action="{{ url_for('views.approve_request', request_id=request.id) }}" method="POST">
+              <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-circle mr-1"></i> Approve
+              </button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+      
+      
+      
+      
+      
+      
+      
+      
+    </div>
+  </div>
+</div>
+<script>
+  const denyForm = document.querySelector('form[action*="deny_request"]');
+  const approveForm = document.querySelector('form[action*="approve_request"]');
+  const denialField = document.getElementById('denial_reason');
+
+  denyForm.addEventListener('submit', function (e) {
+    if (!denialField.value.trim()) {
+      denialField.setCustomValidity("Please provide a reason for denial.");
+      denialField.reportValidity();
+      e.preventDefault(); // stop form submission
+    } else {
+      denialField.setCustomValidity(""); // clear if valid
+    }
+  });
+
+  approveForm.addEventListener('submit', function () {
+    denialField.setCustomValidity(""); // make sure it's not required
+  });
+</script>
+{% endblock %}
+
+
+

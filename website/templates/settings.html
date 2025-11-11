@@ -1,0 +1,21 @@
+
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>User Settings</h2>
+  <form method="POST">
+    <div class="form-group">
+      <label for="bg_color">Select Dashboard Background Color:</label>
+      <select name="bg_color" id="bg_color" class="form-control">
+        <option value="white">White (Default)</option>
+        <option value="#f8f9fa">Light Grey</option>
+        <option value="#343a40">Dark</option>
+        <option value="#e0f7fa">Aqua</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary mt-3">Save Settings</button>
+  </form>
+</div>
+{% endblock %}

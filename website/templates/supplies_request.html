@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4 text-center text-warning">Submit a Supplies Request</h2>
+  <div class="card mx-auto shadow-sm" style="max-width: 600px;">
+    <div class="card-body">
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        {% for field in form if field.name != 'csrf_token' and field.type != 'SubmitField' %}
+          <div class="mb-3">
+            {{ field.label(class="form-label") }}
+            {{ field(class="form-control") }}
+            {% for error in field.errors %}
+              <div class="text-danger">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <div class="text-center">
+          {{ form.submit(class="btn btn-warning") }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

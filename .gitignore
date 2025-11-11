@@ -1,0 +1,41 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+env/
+ENV/
+
+# Instance folder (contains db + secrets)
+instance/
+
+# Database files
+*.sqlite3
+*.db
+
+# Flask Migrations
+migrations/versions/
+
+# Logs
+nohup.out
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE configs
+.vscode/
+.idea/
+
+# Compiled files
+*.egg-info/
+dist/
+build/
+
+# Backup files
+*.bak
+*.swp
+*~

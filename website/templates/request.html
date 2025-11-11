@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Submit a Request</h2>
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div>{{ form.request_type.label }} {{ form.request_type() }}</div>
+    <div>{{ form.description.label }} {{ form.description() }}</div>
+    <div>{{ form.submit() }}</div>
+  </form>
+{% endblock %}

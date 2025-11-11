@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}User Management{% endblock %}
+{% block content %}
+<h1 align="center">User Management</h1>
+ 
+<!-- Search and Filter Form -->
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="GET" action="{{ url_for('views.users') }}" class="row">
+      <div class="col-md-6 mb-2">
+        <div class="input-group">
+          <input type="text" name="search" class="form-control" placeholder="Search by name or email" value="{{ search_query }}">
+          <div class="input-group-append">
+            <button class="btn btn-outline-secondary" type="submit">Search</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-2">
+        <select name="role_filter" class="form-control" onchange="this.form.submit()">
+          <option value="all" {% if role_filter == 'all' %}selected{% endif %}>All Roles</option>
+          <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+          <option value="manager" {% if role_filter == 'manager' %}selected{% endif %}>Manager</option>
+          <option value="employee" {% if role_filter == 'employee' %}selected{% endif %}>Employee</option>
+        </select>
+      </div>
+      <div class="col-md-2 mb-2">
+        <button type="button" class="btn btn-primary w-100" data-toggle="modal" data-target="#createUserModal">
+          Add User
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+ 
+<!-- Users Table -->
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Manager</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if users|length > 0 %}
+            {% for u in users %}
+            <tr>
+              <td>{{ u.id }}</td>
+              <td>{{ u.first_name }}</td>
+              <td>{{ u.email }}</td>
+              <td>{{ u.role }}</td>
+              <td>
+                {% if u.manager %}
+                  {{ u.manager.first_name }} ({{ u.manager.email }})
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+              <td>
+                {% if u.first_login %}
+                <span class="badge badge-warning">New User</span>
+                {% else %}
+                <span class="badge badge-success">Active</span>
+                {% endif %}
+              </td>
+              <td>
+                <button class="btn btn-sm btn-primary" data-toggle="modal" data-target="#editUserModal"
+                  onclick="prepareEditForm('{{ u.id }}', '{{ u.first_name }}', '{{ u.email }}', '{{ u.role }}', '{{ u.manager_id or 0 }}')">
+                  Edit
+                </button>
+                <button class="btn btn-sm btn-danger" data-toggle="modal" data-target="#deleteUserModal"
+                  onclick="prepareDeleteForm('{{ u.id }}', '{{ u.first_name }}')">
+                  Delete
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center">No users found</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+ 
+ 
+<!-- Create User Modal -->
+<div class="modal fade" id="createUserModal" tabindex="-1" role="dialog" aria-labelledby="createUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="createUserModalLabel">Create New User</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form method="POST" action="{{ url_for('views.create_user') }}">
+        {{ create_form.csrf_token }}
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="email">Email</label>
+            {{ create_form.email(class="form-control", placeholder="Enter email") }}
+          </div>
+          <div class="form-group">
+            <label for="first_name">Name</label>
+            {{ create_form.first_name(class="form-control", placeholder="Enter name") }}
+          </div>
+          <div class="form-group">
+            <label for="role">Role</label>
+            {{ create_form.role(class="form-control", id="create_role", onchange="toggleManagerField('create')") }}
+          </div>
+          <div class="form-group" id="create_manager_group">
+            <label for="manager_id">Assign Manager</label>
+            {{ create_form.manager_id(class="form-control") }}
+            <small class="form-text text-muted">Select a manager for this user.</small>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            {{ create_form.password(class="form-control", placeholder="Enter password or leave blank for auto-generated") }}
+            <small class="form-text text-muted">Leave blank to auto-generate a secure password.</small>
+          </div>
+          <div class="form-group form-check">
+            {{ create_form.send_email(class="form-check-input") }}
+            <label class="form-check-label" for="send_email">Send login credentials via email</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+          {{ create_form.submit(class="btn btn-primary") }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+ 
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1" role="dialog" aria-labelledby="editUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editUserModalLabel">Edit User</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="editUserForm" method="POST" action="">
+        {{ edit_form.csrf_token }}
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="email">Email</label>
+            {{ edit_form.email(class="form-control", placeholder="Enter email", id="edit_email") }}
+          </div>
+          <div class="form-group">
+            <label for="first_name">Name</label>
+            {{ edit_form.first_name(class="form-control", placeholder="Enter name", id="edit_first_name") }}
+          </div>
+          <div class="form-group">
+            <label for="role">Role</label>
+            {{ edit_form.role(class="form-control", id="edit_role", onchange="toggleManagerField('edit')") }}
+          </div>
+          <div class="form-group" id="edit_manager_group">
+            <label for="manager_id">Assign Manager</label>
+            {{ edit_form.manager_id(class="form-control", id="edit_manager_id") }}
+            <small class="form-text text-muted">Select a manager for this user.</small>
+          </div>
+          <div class="form-group">
+            <label for="password">Password (leave blank to keep current)</label>
+            {{ edit_form.password(class="form-control", placeholder="Enter new password", id="edit_password") }}
+          </div>
+          <div class="form-group form-check">
+            {{ edit_form.send_email(class="form-check-input", id="edit_send_email") }}
+            <label class="form-check-label" for="edit_send_email">Send updated credentials via email</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+          {{ edit_form.submit(class="btn btn-primary") }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+ 
+<!-- Delete User Modal -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1" role="dialog" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteUserModalLabel">Delete User</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete <span id="delete_user_name"></span>?</p>
+        <p class="text-danger">This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <form id="deleteUserForm" method="POST" action="">
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+{% endblock %}
+ 
+{% block javascript %}
+{{ super() }}
+<script type="text/javascript">
+  function prepareEditForm(id, firstName, email, role, managerId) {
+    document.getElementById('edit_first_name').value = firstName;
+    document.getElementById('edit_email').value = email;
+    document.getElementById('edit_role').value = role;
+    document.getElementById('edit_manager_id').value = managerId || 0;
+    document.getElementById('edit_password').value = '';
+    document.getElementById('edit_send_email').checked = true;
+    document.getElementById('editUserForm').action = '/update-user/' + id;
+   
+    // Show/hide manager field based on role
+    toggleManagerField('edit');
+  }
+ 
+  function prepareDeleteForm(id, firstName) {
+    document.getElementById('delete_user_name').textContent = firstName;
+    document.getElementById('deleteUserForm').action = '/delete-user/' + id;
+  }
+ 
+  function toggleManagerField(prefix) {
+    const roleSelect = document.getElementById(prefix + '_role');
+    const managerGroup = document.getElementById(prefix + '_manager_group');
+   
+    // Show manager field for employee and manager roles, hide for admin
+    if (roleSelect.value === 'admin') {
+      managerGroup.style.display = 'none';
+    } else {
+      managerGroup.style.display = 'block';
+    }
+  }
+ 
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    toggleManagerField('create');
+    // The edit form will be initialized when the modal is opened
+  });
+</script>
+{% endblock %}

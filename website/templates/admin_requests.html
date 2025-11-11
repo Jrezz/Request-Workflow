@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="text-center mb-4">
+        <h2>All Submitted Requests</h2>
+        <p class="text-muted">Admins can view all requests submitted across the system</p>
+    </div>
+
+    <table class="table table-striped table-hover text-center align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Submitted By</th>
+                <th>Date</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for request in requests %}
+            <tr>
+                <td>{{ request.title }}</td>
+                <td>
+                    {% if request.request_type == 'Vacation' %}
+                        🛫 Vacation
+                    {% elif request.request_type == 'PTO' %}
+                        🗓 PTO
+                    {% elif request.request_type == 'Supplies' %}
+                        📦 Supplies
+                    {% else %}
+                        {{ request.request_type }}
+                    {% endif %}
+                </td>
+                <td>
+                    {% if request.status == 'Approved' %}
+                        <span class="badge bg-success">Approved</span>
+                    {% elif request.status == 'Rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Pending</span>
+                    {% endif %}
+                </td>
+                <td>👤 {{ request.user.first_name }}</td>
+                <td>📅 {{ request.created_at.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    <button class="btn btn-sm btn-info" type="button" data-toggle="collapse" data-target="#details-{{ request.id }}">
+                        View Details
+                    </button>
+                    <div class="collapse mt-2" id="details-{{ request.id }}">
+                        <div class="card card-body text-left">
+                            {% set request_data = request.description|parse_json %}
+                            {% if request_data %}
+                                {% if request.request_type == 'Vacation' %}
+                                    <p><strong>Start Date:</strong> {{ request_data.start_date }}</p>
+                                    <p><strong>End Date:</strong> {{ request_data.end_date }}</p>
+                                    <p><strong>Description:</strong> {{ request_data.description }}</p>
+                                
+                                {% elif request.request_type == 'PTO' %}
+                                    <p><strong>Start Date:</strong> {{ request_data.start_date }}</p>
+                                    <p><strong>End Date:</strong> {{ request_data.end_date }}</p>
+                                    <p><strong>Reason:</strong> {{ request_data.reason }}</p>
+                                
+                                {% elif request.request_type == 'Sick Leave' %}
+                                    <p><strong>Start Date:</strong> {{ request_data.start_date }}</p>
+                                    <p><strong>End Date:</strong> {{ request_data.end_date }}</p>
+                                    <p><strong>Symptoms/Reason:</strong> {{ request_data.reason }}</p>
+                                
+                                {% elif request.request_type == 'Supplies' %}
+                                    <p><strong>Item Name:</strong> {{ request_data.item }}</p>
+                                    <p><strong>Quantity:</strong> {{ request_data.quantity }}</p>
+                                    <p><strong>Reason for Request:</strong> {{ request_data.description }}</p>
+                                {% endif %}
+                            {% else %}
+                                <p>{{ request.description }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

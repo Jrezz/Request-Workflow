@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Bootstrap Icons CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<style>
+    .profile-wrapper {
+        background: linear-gradient(140deg, #e0f7fa, #ffffff);
+        border-radius: 1rem;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.05);
+        padding: 3rem 2rem;
+        text-align: center;
+        position: relative;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    .profile-wrapper::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        left: 0;
+        width: 100%;
+        height: 120px;
+        border-radius: 0 0 60% 60%;
+        background: linear-gradient(135deg, #a0e9ff, #cbf7ff);
+        z-index: -1;
+        opacity: 0.45;
+    }
+
+    .profile-avatar {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        font-size: 2.75rem;
+        font-weight: bold;
+        background-color: #198754;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        position: relative;
+        z-index: 1;
+    }
+
+    .profile-avatar::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 140px;
+        height: 140px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(25, 135, 84, 0.2), transparent 60%);
+        z-index: 0;
+    }
+
+    .role-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background-color: #d1e7dd;
+        color: #0f5132;
+        font-weight: 600;
+        font-size: 0.75rem;
+        border-radius: 50px;
+        padding: 0.35rem 0.85rem;
+        margin-bottom: 1.2rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .divider {
+        border-top: 1px dashed #ccc;
+        margin: 2rem 0 1.5rem;
+    }
+
+    .profile-metrics {
+        display: flex;
+        justify-content: space-around;
+        text-align: center;
+        gap: 1rem;
+    }
+
+    .metric-box {
+        background: #f8f9fa;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        flex: 1;
+        transition: 0.3s;
+        border: 1px solid #dee2e6;
+    }
+
+    .metric-box:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+    }
+
+    .metric-title {
+        font-size: 0.8rem;
+        color: #6c757d;
+        margin-bottom: 0.25rem;
+    }
+
+    .metric-value {
+        font-size: 1.25rem;
+        font-weight: bold;
+    }
+
+    .section-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-bottom: 0.25rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .decor-icon {
+        font-size: 1.1rem;
+        color: #adb5bd;
+    }
+
+    .status-dot {
+        color: #198754;
+        font-size: 0.75rem;
+        margin-left: 0.4rem;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="profile-wrapper">
+                <!-- Avatar -->
+                <div class="profile-avatar avatar-{{ current_user.role }}">
+                    {{ current_user.first_name[0]|upper }}
+                </div>
+
+                <h3 class="fw-bold mb-1">{{ current_user.first_name }}</h3>
+                <p class="text-muted mb-2">
+                    {{ current_user.email }}
+                    <span class="status-dot">●</span>
+                </p>
+
+                <!-- Role -->
+                {% set role_icon = {
+                    'admin': 'bi-shield-lock-fill',
+                    'manager': 'bi-diagram-3-fill',
+                    'employee': 'bi-person-badge-fill'
+                } %}
+                <div class="role-chip">
+                    <i class="bi {{ role_icon[current_user.role] }}"></i> {{ current_user.role }}
+                </div>
+
+                <!-- Divider -->
+                <div class="divider"></div>
+
+                <!-- Meta Info -->
+                <div class="row mb-3 text-center">
+                    <div class="col-6">
+                        <div class="section-label">
+                            <i class="bi bi-calendar-check decor-icon"></i>
+                            Account Created
+                        </div>
+                        <div class="fw-bold">
+                            {{ current_user.date_created.strftime('%B %d, %Y') }}
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="section-label">
+                            <i class="bi bi-clipboard-check decor-icon"></i>
+                            {% if current_user.role == 'manager' %} Requests Handled {% else %} Requests Submitted {% endif %}
+                        </div>
+                        <div class="fw-bold">
+                            {{ current_user.handled_requests|length if current_user.role == 'manager' else current_user.requests|length }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Request Stats -->
+                {% if current_user.role != 'admin' %}
+                <div class="divider"></div>
+                <div class="profile-metrics">
+                    <div class="metric-box">
+                        <div class="metric-title">Pending</div>
+                        <div class="metric-value" data-count="{{ pending_count }}">0</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-title">Approved</div>
+                        <div class="metric-value" data-count="{{ approved_count }}">0</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-title">Rejected</div>
+                        <div class="metric-value" data-count="{{ rejected_count }}">0</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optional Animated Counter Script -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.metric-value').forEach(el => {
+      const target = +el.dataset.count;
+      let count = 0;
+      const increment = Math.ceil(target / 50);
+
+      const counter = setInterval(() => {
+        count += increment;
+        if (count >= target) {
+          el.textContent = target;
+          clearInterval(counter);
+        } else {
+          el.textContent = count;
+        }
+      }, 20);
+    });
+  });
+</script>
+{% endblock %}

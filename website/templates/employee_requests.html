@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+  <h2 class="text-center mb-5 fw-bold">📋 My Requests</h2>
+
+  <div class="row g-4">
+    <!-- Pending Requests -->
+    <div class="col-md-4">
+      <div class="card rounded-4 shadow-sm border-0 h-100">
+        <div class="card-header bg-light text-center rounded-top-4">
+          <h4 class="text-secondary mb-0"><i class="bi bi-clock-history me-1"></i> Pending</h4>
+        </div>
+        <div class="card-body p-4">
+          {% if pending %}
+            {% for req in pending %}
+              <div class="bg-white border rounded-3 p-3 mb-3 shadow-sm">
+                <h6 class="fw-semibold">{{ req.title }}</h6>
+                {% set data = req.description|parse_json %}
+                {% if data %}
+                  <p class="mb-1">📅 <strong>{{ data.start_date }}</strong> → <strong>{{ data.end_date }}</strong></p>
+                  <p class="mb-1 text-muted small">{{ data.description or data.reason }}</p>
+                {% endif %}
+                <p class="text-muted small mb-0">{{ req.created_at.strftime('%b %d, %Y') }}</p>
+                <form action="{{ url_for('views.withdraw_request', request_id=req.id) }}" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-warning btn-sm">
+                        <i class="bi bi-x-circle"></i> Withdraw
+                    </button>
+                </form>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted text-center">No pending requests.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Approved Requests -->
+    <div class="col-md-4">
+      <div class="card rounded-4 shadow-sm border-0 h-100">
+        <div class="card-header bg-success text-white text-center rounded-top-4">
+          <h4 class="mb-0"><i class="bi bi-check-circle me-1"></i> Approved</h4>
+        </div>
+        <div class="card-body p-4">
+          {% for req in approved %}
+            <div class="bg-light border border-success rounded-3 p-3 mb-3 shadow-sm">
+              <h6 class="fw-semibold">{{ req.title }}</h6>
+              {% set data = req.description|parse_json %}
+              {% if data %}
+                <p class="mb-1">📅 <strong>{{ data.start_date }}</strong> → <strong>{{ data.end_date }}</strong></p>
+                <p class="mb-1 text-muted small">{{ data.description or data.reason }}</p>
+              {% endif %}
+              <p class="text-success small mb-0">{{ req.created_at.strftime('%b %d, %Y') }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Denied Requests -->
+    <div class="col-md-4">
+      <div class="card rounded-4 shadow-sm border-0 h-100">
+        <div class="card-header bg-danger text-white text-center rounded-top-4">
+          <h4 class="mb-0"><i class="bi bi-x-circle me-1"></i> Denied</h4>
+        </div>
+        <div class="card-body p-4">
+          {% for req in denied %}
+            <div class="bg-white border border-danger rounded-3 p-3 mb-3 shadow-sm">
+              <h6 class="fw-semibold">{{ req.title }}</h6>
+              {% set data = req.description|parse_json %}
+              {% if data %}
+                <p class="mb-1">📅 <strong>{{ data.start_date }}</strong> → <strong>{{ data.end_date }}</strong></p>
+                <p class="mb-1 text-muted small">{{ data.description or data.reason }}</p>
+              {% endif %}
+              <p class="mb-1 text-danger"><strong>❌ Reason for Denial:</strong> {{ req.denial_reason }}</p>
+              <p class="text-muted small mb-0">{{ req.created_at.strftime('%b %d, %Y') }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

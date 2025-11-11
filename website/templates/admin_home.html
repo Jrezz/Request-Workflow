@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h1 align="center">Admin Dashboard</h1>
+<p align="center">Welcome, {{ user.first_name }}</p>
+
+<div class="row">
+  <!-- Notes Card -->
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        My Notes
+      </div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush" id="notes">
+          {% for note in user.notes %}
+          <li class="list-group-item">
+            {{ note.data }}
+            <button type="button" class="close" onClick="deleteNote({{ note.id }})">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </li>
+          {% endfor %}
+        </ul>
+        <form method="POST">
+          {{ form.csrf_token }}
+          {{ form.note(class="form-control mt-3") }}
+          <br />
+          <div align="center">
+            {{ form.submit(class="btn btn-success") }}  <!-- Changed to green -->
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Management Card -->
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        User Management
+      </div>
+      <div class="card-body">
+        <p>Manage all users in the system:</p>
+        <a href="{{ url_for('views.users') }}" class="btn btn-success">Manage Users</a>  <!-- Changed to green -->
+      </div>
+    </div>
+  </div>
+
+  <!-- System Overview Card -->
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">System Overview</div>
+      <div class="card-body">
+        <p><strong>Total Users:</strong> {{ total_users }}</p>
+        <p><strong>Pending Requests:</strong> {{ pending_requests }}</p>
+        <p><strong>Approved Requests:</strong> {{ approved_requests }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Request Status Summary -->
+<div class="row mt-4">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header">
+        System-wide Request Status Summary
+      </div>
+      <div class="card-body">
+        <div class="row text-center">
+          <div class="col-md-4">
+            <div class="card bg-light mb-3">
+              <div class="card-body">
+                <h5 class="card-title">Pending</h5>
+                <h2 class="display-4">{{ pending_requests }}</h2>
+                <p class="card-text">Awaiting approval</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card bg-light mb-3">
+              <div class="card-body">
+                <h5 class="card-title">Approved</h5>
+                <h2 class="display-4">{{ approved_requests }}</h2>
+                <p class="card-text">Successfully approved</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card bg-light mb-3">
+              <div class="card-body">
+                <h5 class="card-title">Rejected</h5>
+                <h2 class="display-4">{{ rejected_requests }}</h2>
+                <p class="card-text">Not approved</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Request Type Distribution -->
+<div class="row mt-4">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header">
+        Quick Actions
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-6">
+            <a href="{{ url_for('views.admin_requests') }}" class="btn btn-primary btn-lg btn-block mb-3">
+              <i class="bi bi-list-check mr-2"></i> View All Requests
+            </a>
+          </div>
+          <div class="col-md-6">
+            <a href="{{ url_for('views.users') }}" class="btn btn-success btn-lg btn-block">
+              <i class="bi bi-people mr-2"></i> Manage Users
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
